@@ -1,0 +1,17 @@
+{
+  "name": "뺑놈",
+  "short_name": "뺑놈",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17170f",
+  "theme_color": "#242317",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
