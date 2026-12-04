@@ -103,12 +103,13 @@ function makeMaze(){
 function pathTo(m,end){let q=[[1,1]],prev=new Map([['1,1',null]]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];for(let i=0;i<q.length;i++){let [x,y]=q[i];if(x===end.x&&y===end.y)break;for(let [dx,dy] of dirs){let a=x+dx,b=y+dy,k=a+','+b;if(a>=0&&b>=0&&a<N&&b<N&&!m[b][a]&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b]);}}}let p=[],cur=[end.x,end.y];while(cur){p.push(cur);cur=prev.get(cur[0]+','+cur[1]);}return p.reverse();}
 function resetWorld(){
  got=[];defeated=0;powerParts=0;classLevelChosen=false;classPendingDoor=null;quizSolved=false;quizActive=false;quizQuestion=null;isHiding=false;hideNotified=false;goldenZoneActive=false;nextGoldFlicker=performance.now()+2500;damageToast.classList.remove('show');nextScareAt=performance.now()+22000+Math.random()*18000;flickerEnd=0;joy={x:0,y:0};world=makeMaze();world[1][2]=0;route=pathTo(world,{x:15,y:15});
- let roomIdx=Math.floor(route.length*(.36+Math.random()*.28)),room=route[roomIdx];classroom={x:room[0],y:room[1]};
+ let roomIdx=Math.floor(route.length*(.55+Math.random()*.17)),room=route[roomIdx];classroom={x:room[0],y:room[1]};
  for(let y=Math.max(1,room[1]-1);y<=Math.min(N-2,room[1]+1);y++)for(let x=Math.max(1,room[0]-1);x<=Math.min(N-2,room[0]+1);x++)world[y][x]=0;
  route=pathTo(world,{x:15,y:15});
- const classIdx=Math.max(2,route.findIndex(p=>p[0]===room[0]&&p[1]===room[1])),classDoorIdx=Math.max(2,Math.min(route.length-5,classIdx-1));
- const goldMax=Math.max(6,Math.floor(route.length*.32)),goldChoices=[];for(let i=4;i<goldMax;i++)if(Math.abs(i-classDoorIdx)>3)goldChoices.push(i);
- const goldDoorIdx=goldChoices.length?rand(goldChoices):Math.max(4,Math.floor(route.length*.22));goldZoneStart=goldDoorIdx;
+ let classIdx=0,classDistance=Infinity;route.forEach((p,i)=>{const d=Math.hypot(p[0]-room[0],p[1]-room[1]);if(d<classDistance){classDistance=d;classIdx=i;}});
+ const classDoorIdx=Math.max(7,Math.min(route.length-5,Math.max(14,classIdx-1)));
+ const goldMax=Math.min(Math.floor(route.length*.34),classDoorIdx-8),goldChoices=[];for(let i=7;i<=goldMax;i++)goldChoices.push(i);
+ const goldDoorIdx=goldChoices.length?rand(goldChoices):Math.max(7,Math.min(Math.floor(route.length*.26),classDoorIdx-8));goldZoneStart=goldDoorIdx;
  const classPoint=route[classDoorIdx],goldPoint=route[goldDoorIdx],entry={x:2,y:1};
  let idxs=[.20+Math.random()*.1,.44+Math.random()*.1,.68+Math.random()*.08].map(p=>Math.max(5,Math.min(route.length-5,Math.floor(route.length*p))));
  idxs=idxs.filter((v,i,a)=>a.findIndex(q=>Math.abs(q-v)<3)===i&&Math.abs(v-classDoorIdx)>3&&Math.abs(v-goldDoorIdx)>3);
@@ -196,7 +197,7 @@ function monsterName(m){return profileOf(m.type).name;}
 
 function gameOver(message){if(!playing)return;playing=false;melody('over');overlay.className='';overlay.innerHTML='<div class="pixel title danger flash">GAME OVER</div><div class="message">'+message+'<br>잠깐 뒤에 시작 문 앞으로 돌아갈게.</div>';setTimeout(()=>{if(!won){resetWorld();}},1800);}
 function win(){playing=false;won=true;updateHud();melody('win');overlay.className='';overlay.innerHTML='<div class="pixel title">YOU ESCAPED!</div><div class="message">출구 문을 열고 밖으로 나왔어!<br>뺑룸에서 탈출 성공!</div><button class="overlayButton" id="again">다시 하기</button>';document.querySelector('#again').onclick=resetWorld;}
-function update(dt){if(!playing)return;
+function update(dt){if(!playing||quizActive||classPendingDoor)return;
  const now=performance.now();
  if(classroom&&!quizSolved&&!quizActive&&Math.abs(player.x-classroom.x)<.72&&Math.abs(player.y-classroom.y)<.72){quizQuestion=makeMathQuestion();showMathQuiz('');return;}if(now>nextScareAt){flickerEnd=now+180+Math.random()*180;nextScareAt=now+26000+Math.random()*22000;ambientCue();}
  if(goldenZoneActive&&now>nextGoldFlicker){flickerEnd=now+120+Math.random()*160;nextGoldFlicker=now+3200+Math.random()*5200;ambientCue();}
