@@ -73,7 +73,7 @@ function makeMaze(){
 }
 function pathTo(m,end){let q=[[1,1]],prev=new Map([['1,1',null]]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];for(let i=0;i<q.length;i++){let [x,y]=q[i];if(x===end.x&&y===end.y)break;for(let [dx,dy] of dirs){let a=x+dx,b=y+dy,k=a+','+b;if(a>=0&&b>=0&&a<N&&b<N&&!m[b][a]&&!prev.has(k)){prev.set(k,[x,y]);q.push([a,b]);}}}let p=[],cur=[end.x,end.y];while(cur){p.push(cur);cur=prev.get(cur[0]+','+cur[1]);}return p.reverse();}
 function resetWorld(){
- got=[];defeated=0;joy={x:0,y:0};world=makeMaze();route=pathTo(world,{x:15,y:15});
+ got=[];defeated=0;joy={x:0,y:0};world=makeMaze();world[1][2]=0;route=pathTo(world,{x:15,y:15});
  // The classroom is one of several places hidden inside the maze.
  let roomIdx=Math.floor(route.length*(.36+Math.random()*.28)),room=route[roomIdx];
  for(let y=Math.max(1,room[1]-1);y<=Math.min(N-2,room[1]+1);y++)for(let x=Math.max(1,room[0]-1);x<=Math.min(N-2,room[0]+1);x++)world[y][x]=0;
